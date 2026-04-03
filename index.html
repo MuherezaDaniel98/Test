@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusEats — Order Campus Food Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF6B35;
+    --green: #1B4332;
+    --cream: #FFF8F0;
+    --dark: #1a1a1a;
+    --grey: #6b6b6b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--dark); overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: var(--green); padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: white; }
+  .logo span { color: var(--orange); }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--orange); }
+  .nav-btn {
+    background: var(--orange); color: white; border: none;
+    padding: 0.5rem 1.2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; cursor: pointer; font-size: 0.9rem;
+  }
+
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 6rem 2rem 3rem; background: var(--green);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; right: -100px; top: -100px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,107,53,0.15), transparent 70%);
+  }
+  .hero-content { max-width: 600px; z-index: 1; }
+  .hero-badge {
+    display: inline-block; background: rgba(255,107,53,0.2);
+    color: var(--orange); padding: 0.3rem 1rem; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 500; margin-bottom: 1.5rem;
+    border: 1px solid rgba(255,107,53,0.3);
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2.5rem, 6vw, 4rem); color: white; line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 span { color: var(--orange); }
+  .hero p { color: rgba(255,255,255,0.7); font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem; }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--orange); color: white; border: none;
+    padding: 0.9rem 2rem; border-radius: 50px; font-family: 'DM Sans', sans-serif;
+    font-weight: 500; cursor: pointer; font-size: 1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.4); }
+  .btn-secondary {
+    background: transparent; color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.9rem 2rem; border-radius: 50px;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; font-size: 1rem; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: white; }
+  .hero-stats { display: flex; gap: 2rem; margin-top: 3rem; flex-wrap: wrap; }
+  .stat { color: white; }
+  .stat strong { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; display: block; }
+  .stat span { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+  .hero-img { position: absolute; right: 5%; top: 50%; transform: translateY(-50%); font-size: 12rem; opacity: 0.08; }
+
+  .section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-label { font-size: 0.8rem; font-weight: 500; color: var(--orange); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.5rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 1rem; }
+  .section-sub { color: var(--grey); max-width: 500px; line-height: 1.7; margin-bottom: 3rem; }
+
+  .categories { display: flex; gap: 0.8rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .cat-btn {
+    padding: 0.5rem 1.2rem; border-radius: 50px; border: 1.5px solid #e0e0e0;
+    background: white; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; transition: all 0.2s; color: var(--dark);
+  }
+  .cat-btn.active, .cat-btn:hover { background: var(--orange); color: white; border-color: var(--orange); }
+
+  .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+  .food-card {
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+  }
+  .food-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+  .food-emoji { font-size: 4rem; text-align: center; padding: 2rem 1rem 1rem; background: #f9f9f9; }
+  .food-info { padding: 1rem 1.2rem 1.2rem; }
+  .food-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.3rem; }
+  .food-vendor { font-size: 0.8rem; color: var(--grey); margin-bottom: 0.8rem; }
+  .food-footer { display: flex; justify-content: space-between; align-items: center; }
+  .food-price { font-weight: 700; color: var(--orange); font-size: 1.1rem; }
+  .add-btn {
+    background: var(--green); color: white; border: none;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 1.2rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+  }
+  .add-btn:hover { background: var(--orange); }
+  .food-time { font-size: 0.75rem; color: var(--grey); margin-top: 0.5rem; }
+
+  .how-section { background: var(--green); padding: 5rem 2rem; }
+  .how-inner { max-width: 1100px; margin: 0 auto; }
+  .how-section .section-title { color: white; }
+  .how-section .section-label { color: var(--orange); }
+  .how-section .section-sub { color: rgba(255,255,255,0.6); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
+  .step { text-align: center; }
+  .step-icon {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: rgba(255,107,53,0.15); border: 2px solid rgba(255,107,53,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; margin: 0 auto 1.2rem;
+  }
+  .step h3 { font-family: 'Syne', sans-serif; color: white; margin-bottom: 0.5rem; font-size: 1.1rem; }
+  .step p { color: rgba(255,255,255,0.6); font-size: 0.9rem; line-height: 1.6; }
+
+  .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .vendor-card {
+    background: white; border-radius: 20px; padding: 1.5rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06); display: flex; gap: 1rem; align-items: center;
+    transition: transform 0.2s; cursor: pointer;
+  }
+  .vendor-card:hover { transform: translateY(-3px); }
+  .vendor-icon { font-size: 2.5rem; width: 60px; height: 60px; background: #f5f5f5; border-radius: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .vendor-name { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 0.2rem; }
+  .vendor-meta { font-size: 0.82rem; color: var(--grey); }
+  .vendor-rating { color: var(--orange); font-size: 0.85rem; font-weight: 500; margin-top: 0.3rem; }
+
+  .cart-bar {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: white; padding: 1rem 2rem;
+    border-radius: 50px; display: none; align-items: center; gap: 1.5rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3); z-index: 200; font-family: 'DM Sans', sans-serif;
+  }
+  .cart-bar.show { display: flex; }
+  .cart-count {
+    background: var(--orange); width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700;
+  }
+
+  footer { background: var(--dark); color: rgba(255,255,255,0.6); text-align: center; padding: 2rem; font-size: 0.85rem; }
+  footer strong { color: white; font-family: 'Syne', sans-serif; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .order-hero { background: var(--green); padding: 7rem 2rem 3rem; text-align: center; }
+  .order-hero h1 { font-family: 'Syne', sans-serif; color: white; font-size: 2.5rem; font-weight: 800; }
+  .order-hero p { color: rgba(255,255,255,0.7); margin-top: 0.5rem; }
+  .order-body { max-width: 700px; margin: 3rem auto; padding: 0 2rem; }
+  .form-group { margin-bottom: 1.5rem; }
+  .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #e0e0e0;
+    border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    transition: border-color 0.2s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--orange); }
+  .order-summary { background: white; border-radius: 20px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
+  .order-item { display: flex; justify-content: space-between; padding: 0.7rem 0; border-bottom: 1px solid #f0f0f0; }
+  .order-total { display: flex; justify-content: space-between; font-weight: 700; margin-top: 1rem; font-size: 1.1rem; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-content, .food-card, .step, .vendor-card { animation: fadeIn 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Campus<span>Eats</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')">Home</a></li>
+    <li><a href="#" onclick="showPage('menu')">Menu</a></li>
+    <li><a href="#" onclick="showPage('vendors')">Vendors</a></li>
+    <li><a href="#" onclick="showPage('order')">Order</a></li>
+  </ul>
+  <button class="nav-btn" onclick="showPage('order')">Order Now</button>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🎓 Made for University Students</div>
+      <h1>Skip the Queue,<br>Not the <span>Meal.</span></h1>
+      <p>Order your favorite campus food online and get it delivered to your hostel or lecture hall. Fast, affordable, and easy.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('menu')">🍽️ Browse Menu</button>
+        <button class="btn-secondary" onclick="showPage('vendors')">View Vendors</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>15+</strong><span>Campus Vendors</span></div>
+        <div class="stat"><strong>500+</strong><span>Happy Students</span></div>
+        <div class="stat"><strong>~20min</strong><span>Avg. Delivery</span></div>
+      </div>
+    </div>
+    <div class="hero-img">🍽️</div>
+  </section>
+
+  <div class="how-section">
+    <div class="how-inner">
+      <p class="section-label">Simple Process</p>
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-sub">Three easy steps from hunger to happy in under 25 minutes.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon">🔍</div>
+          <h3>Browse & Choose</h3>
+          <p>Explore menus from all campus vendors. Filter by category, price, or delivery time.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">📱</div>
+          <h3>Order & Pay</h3>
+          <p>Add items to cart and pay instantly with MTN Mobile Money or Airtel Money.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon">🚴</div>
+          <h3>Receive & Enjoy</h3>
+          <p>Your food is delivered to your hostel, library, or lecture hall. No queue, no stress.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="section-label">Popular Right Now</p>
+    <h2 class="section-title">Today's Top Picks</h2>
+    <p class="section-sub">Fresh meals from your favorite campus vendors, ready to order now.</p>
+    <div class="food-grid">
+      <div class="food-card" onclick="addToCart('Rolex Special', 3500)">
+        <div class="food-emoji">🌯</div>
+        <div class="food-info">
+          <div class="food-name">Rolex Special</div>
+          <div class="food-vendor">Mama Amina's Kitchen</div>
+          <div class="food-footer"><span class="food-price">UGX 3,500</span><button class="add-btn">+</button></div>
+          <div class="food-time">⏱ Ready in 10 min</div>
+        </div>
+      </div>
+      <div class="food-card" onclick="addToCart('Rice & Beans', 4000)">
+        <div class="food-emoji">🍛</div>
+        <div class="food-info">
+          <div class="food-name">Rice & Beans</div>
+          <div class="food-vendor">Campus Cafeteria</div>
+          <div class="food-footer"><span class="food-price">UGX 4,000</span><button class="add-btn">+</button></div>
+          <div class="food-time">⏱ Ready in 15 min</div>
+        </div>
+      </div>
+      <div class="food-card" onclick="addToCart('Chapati + Tea', 2500)">
+        <div class="food-emoji">🫓</div>
+        <div class="food-info">
+          <div class="food-name">Chapati + Tea</div>
+          <div class="food-vendor">Breakfast Corner</div>
+          <div class="food-footer"><span class="food-price">UGX 2,500</span><button class="add-btn">+</button></div>
+          <div class="food-time">⏱ Ready in 8 min</div>
+        </div>
+      </div>
+      <div class="food-card" onclick="addToCart('Posho & Stew', 5000)">
+        <div class="food-emoji">🍲</div>
+        <div class="food-info">
+          <div class="food-name">Posho & Stew</div>
+          <div class="food-vendor">Auntie Grace's</div>
+          <div class="food-footer"><span class="food-price">UGX 5,000</span><button class="add-btn">+</button></div>
+          <div class="food-time">⏱ Ready in 12 min</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:2rem;">
+      <button class="btn-primary" onclick="showPage('menu')">View Full Menu →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div id="menu" class="page">
+  <div style="background:var(--green); padding: 7rem 2rem 3rem; text-align:center;">
+    <p style="color:var(--orange); font-size:0.8rem; text-transform:uppercase; letter-spacing:2px;">All Items</p>
+    <h1 style="font-family:'Syne',sans-serif; color:white; font-size:2.5rem; font-weight:800;">Campus Menu</h1>
+    <p style="color:rgba(255,255,255,0.7); margin-top:0.5rem;">Fresh meals from 15+ campus vendors</p>
+  </div>
+  <div class="section">
+    <div class="categories">
+      <button class="cat-btn active">All</button>
+      <button class="cat-btn">Breakfast</button>
+      <button class="cat-btn">Lunch</button>
+      <button class="cat-btn">Dinner</button>
+      <button class="cat-btn">Snacks</button>
+      <button class="cat-btn">Drinks</button>
+    </div>
+    <div class="food-grid">
+      <div class="food-card" onclick="addToCart('Rolex Special', 3500)"><div class="food-emoji">🌯</div><div class="food-info"><div class="food-name">Rolex Special</div><div class="food-vendor">Mama Amina's Kitchen</div><div class="food-footer"><span class="food-price">UGX 3,500</span><button class="add-btn">+</button></div><div class="food-time">⏱ 10 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Rice & Beans', 4000)"><div class="food-emoji">🍛</div><div class="food-info"><div class="food-name">Rice & Beans</div><div class="food-vendor">Campus Cafeteria</div><div class="food-footer"><span class="food-price">UGX 4,000</span><button class="add-btn">+</button></div><div class="food-time">⏱ 15 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Chapati + Tea', 2500)"><div class="food-emoji">🫓</div><div class="food-info"><div class="food-name">Chapati + Tea</div><div class="food-vendor">Breakfast Corner</div><div class="food-footer"><span class="food-price">UGX 2,500</span><button class="add-btn">+</button></div><div class="food-time">⏱ 8 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Posho & Stew', 5000)"><div class="food-emoji">🍲</div><div class="food-info"><div class="food-name">Posho & Stew</div><div class="food-vendor">Auntie Grace's</div><div class="food-footer"><span class="food-price">UGX 5,000</span><button class="add-btn">+</button></div><div class="food-time">⏱ 12 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Fried Chicken', 6000)"><div class="food-emoji">🍗</div><div class="food-info"><div class="food-name">Fried Chicken</div><div class="food-vendor">Kuku Corner</div><div class="food-footer"><span class="food-price">UGX 6,000</span><button class="add-btn">+</button></div><div class="food-time">⏱ 20 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Fresh Juice', 2000)"><div class="food-emoji">🥤</div><div class="food-info"><div class="food-name">Fresh Juice</div><div class="food-vendor">Juice Bar</div><div class="food-footer"><span class="food-price">UGX 2,000</span><button class="add-btn">+</button></div><div class="food-time">⏱ 5 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Matoke & G-nut Sauce', 5500)"><div class="food-emoji">🍌</div><div class="food-info"><div class="food-name">Matoke & G-nut Sauce</div><div class="food-vendor">Auntie Grace's</div><div class="food-footer"><span class="food-price">UGX 5,500</span><button class="add-btn">+</button></div><div class="food-time">⏱ 15 min</div></div></div>
+      <div class="food-card" onclick="addToCart('Mandazi', 1500)"><div class="food-emoji">🍩</div><div class="food-info"><div class="food-name">Mandazi (x3)</div><div class="food-vendor">Breakfast Corner</div><div class="food-footer"><span class="food-price">UGX 1,500</span><button class="add-btn">+</button></div><div class="food-time">⏱ 5 min</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- VENDORS PAGE -->
+<div id="vendors" class="page">
+  <div style="background:var(--green); padding: 7rem 2rem 3rem; text-align:center;">
+    <p style="color:var(--orange); font-size:0.8rem; text-transform:uppercase; letter-spacing:2px;">Our Partners</p>
+    <h1 style="font-family:'Syne',sans-serif; color:white; font-size:2.5rem; font-weight:800;">Campus Vendors</h1>
+    <p style="color:rgba(255,255,255,0.7); margin-top:0.5rem;">15+ trusted food vendors on campus</p>
+  </div>
+  <div class="section">
+    <div class="vendor-grid">
+      <div class="vendor-card"><div class="vendor-icon">🌯</div><div><div class="vendor-name">Moonlight Restuarant</div><div class="vendor-meta">Rolex • Snacks • Drinks</div><div class="vendor-rating">⭐ 4.8 · Open Now</div></div></div>
+      <div class="vendor-card"><div class="vendor-icon">🍛</div><div><div class="vendor-name">Patience's Restuarant</div><div class="vendor-meta">Rice • Beans • Posho • Stew</div><div class="vendor-rating">⭐ 4.5 · Open Now</div></div></div>
+      <div class="vendor-card"><div class="vendor-icon">🥤</div><div><div class="vendor-name">Campus Juice Bar</div><div class="vendor-meta">Fresh Juices • Smoothies</div><div class="vendor-rating">⭐ 4.9 · Open Now</div></div></div>
+      <div class="vendor-card"><div class="vendor-icon">🍲</div><div><div class="vendor-name">Maama's canteen</div><div class="vendor-meta">Matoke • G-nut Sauce • Posho</div><div class="vendor-rating">⭐ 4.7 · Open Now</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER PAGE -->
+<div id="order" class="page">
+  <div class="order-hero">
+    <h1>Complete Your Order</h1>
+    <p>Fill in your details and we'll deliver to you!</p>
+  </div>
+  <div class="order-body">
+    <div class="order-summary">
+      <h3 style="font-family:'Syne',sans-serif; margin-bottom:1rem;">🛒 Order Summary</h3>
+      <div id="order-items">
+        <div class="order-item"><span>No items yet</span><span>-</span></div>
+      </div>
+      <div class="order-total"><span>Total</span><span id="order-total-price">UGX 0</span></div>
+    </div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" placeholder="e.g. Sarah Nakato">
+    </div>
+    <div class="form-group">
+      <label>Phone Number (for Mobile Money)</label>
+      <input type="tel" placeholder="e.g. 0771234567">
+    </div>
+    <div class="form-group">
+      <label>Delivery Location</label>
+      <select>
+        <option>Select location...</option>
+        <option>KK Hostels</option>
+        <option>white house Hostels</option>
+        <option>Library</option>
+        <option>Barham Hostels</option>
+        <option>London Hostels</option>
+        <option>Administration Block</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select>
+        <option>MTN Mobile Money</option>
+        <option>Airtel Money</option>
+        <option>Cash on Delivery</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Special Instructions (optional)</label>
+      <textarea rows="3" placeholder="e.g. No onions please, extra sauce..."></textarea>
+    </div>
+    <button class="btn-primary" style="width:100%; padding:1rem; font-size:1.1rem;" onclick="placeOrder()">
+      📱 Place Order & Pay
+    </button>
+  </div>
+</div>
+
+<!-- CART BAR -->
+<div class="cart-bar" id="cart-bar">
+  <div class="cart-count" id="cart-count">0</div>
+  <span id="cart-summary">items in cart</span>
+  <button class="nav-btn" onclick="showPage('order')">Checkout →</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>CampusEats</strong> · Order. Eat. Repeat.<br>
+  <span style="font-size:0.8rem; margin-top:0.3rem; display:block;">© 2026 CampusEats Uganda · Built for University Students</span>
+</footer>
+
+<script>
+  let cart = [];
+  let cartTotal = 0;
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (id === 'order') updateOrderPage();
+  }
+
+  function addToCart(item, price) {
+    cart.push({ item, price });
+    cartTotal += price;
+    document.getElementById('cart-count').textContent = cart.length;
+    document.getElementById('cart-summary').textContent = `${cart.length} item${cart.length > 1 ? 's' : ''} · UGX ${cartTotal.toLocaleString()}`;
+    document.getElementById('cart-bar').classList.add('show');
+  }
+
+  function updateOrderPage() {
+    const container = document.getElementById('order-items');
+    if (cart.length === 0) {
+      container.innerHTML = '<div class="order-item"><span>No items yet — <a href="#" onclick="showPage(\'menu\')">browse menu</a></span><span>-</span></div>';
+      document.getElementById('order-total-price').textContent = 'UGX 0';
+      return;
+    }
+    container.innerHTML = cart.map(c => `<div class="order-item"><span>${c.item}</span><span>UGX ${c.price.toLocaleString()}</span></div>`).join('');
+    document.getElementById('order-total-price').textContent = `UGX ${cartTotal.toLocaleString()}`;
+  }
+
+  function placeOrder() {
+    if (cart.length === 0) { alert('Please add items to your cart first!'); return; }
+    alert('🎉 Order placed successfully!\n\nYou will receive an MTN Mobile Money prompt shortly.\n\nEstimated delivery: 15–25 minutes.\n\nThank you for using CampusEats!');
+    cart = []; cartTotal = 0;
+    document.getElementById('cart-bar').classList.remove('show');
+    showPage('home');
+  }
+
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });  
+</script>
+</body>
+</html>
